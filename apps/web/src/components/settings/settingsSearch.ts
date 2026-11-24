@@ -607,10 +607,26 @@ export const SETTINGS_SEARCH_ITEMS = [
     ],
   },
   {
-    id: "text-to-speech-model",
-    title: msg("Kokoro voice model"),
+    id: "text-to-speech-engine",
+    title: msg("Read replies with"),
     to: "/settings/voice",
-    searchTerms: [msg("text to speech tts read aloud speak listen voice reply kokoro")],
+    searchTerms: [
+      msg("text to speech tts read aloud speak listen voice reply kokoro model download"),
+    ],
+    desktopOnly: true,
+  },
+  {
+    id: "text-to-speech-gpu",
+    title: msg("Use the GPU"),
+    to: "/settings/voice",
+    searchTerms: [msg("text to speech tts kokoro gpu directml graphics acceleration cpu")],
+    desktopOnly: true,
+  },
+  {
+    id: "text-to-speech-server",
+    title: msg("Server URL"),
+    to: "/settings/voice",
+    searchTerms: [msg("text to speech tts api server remote openai compatible qwen endpoint")],
     desktopOnly: true,
   },
   {

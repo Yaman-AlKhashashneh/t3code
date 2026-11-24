@@ -41,3 +41,30 @@ export function speakableMarkdownText(markdown: string): string {
     .map((line) => (/[.!?:;…]$/.test(line) ? line : `${line}.`))
     .join("\n");
 }
+
+const SENTENCE_END = /(?<=[.!?…])\s+(?=["'([]?[\p{Lu}\p{N}])/u;
+const MAX_SENTENCE_LENGTH = 300;
+
+/** Splits a long run at the last comma or space before the limit. */
+function capLength(sentence: string): string[] {
+  const parts: string[] = [];
+  let rest = sentence;
+  while (rest.length > MAX_SENTENCE_LENGTH) {
+    const window = rest.slice(0, MAX_SENTENCE_LENGTH);
+    const cut = Math.max(window.lastIndexOf(", ") + 1, window.lastIndexOf(" "));
+    const at = cut > MAX_SENTENCE_LENGTH / 2 ? cut : MAX_SENTENCE_LENGTH;
+    parts.push(rest.slice(0, at).trim());
+    rest = rest.slice(at).trim();
+  }
+  if (rest) parts.push(rest);
+  return parts;
+}
+
+/** The reply as short sentences, the unit text-to-speech synthesizes and highlights. */
+export function speakableSentences(markdown: string): string[] {
+  return speakableMarkdownText(markdown)
+    .split("\n")
+    .flatMap((line) => line.split(SENTENCE_END))
+    .flatMap(capLength)
+    .filter((sentence) => sentence.length > 0);
+}

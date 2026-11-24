@@ -40,6 +40,7 @@ import {
   preflightWindowsDesktopBuild,
   renderMacPasskeyEntitlements,
   resolveMacFileExclusions,
+  resolveOnnxRuntimeFileExclusions,
   resolveMacWebAuthnEntitlements,
   resolveMacPasskeySigningConfiguration,
   resolveMergedStageDependencies,
@@ -737,6 +738,22 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
       }),
     ),
   );
+
+  it("ships only the target platform's ONNX Runtime binaries", () => {
+    const binary = (os: string, arch: string) =>
+      `node_modules/onnxruntime-node/bin/napi-v3/${os}/${arch}/onnxruntime_binding.node`;
+    const excludes = (globs: readonly string[], file: string) =>
+      globs.some((glob) => NodePath.matchesGlob(file, glob.slice(1)));
+    const win = resolveOnnxRuntimeFileExclusions("win", "x64");
+    assert.isFalse(excludes(win, binary("win32", "x64")));
+    assert.isTrue(excludes(win, binary("win32", "arm64")));
+    assert.isTrue(excludes(win, binary("darwin", "arm64")));
+    assert.isTrue(excludes(win, binary("linux", "x64")));
+    const universal = resolveOnnxRuntimeFileExclusions("mac", "universal");
+    assert.isFalse(excludes(universal, binary("darwin", "x64")));
+    assert.isFalse(excludes(universal, binary("darwin", "arm64")));
+    assert.isTrue(excludes(universal, binary("win32", "x64")));
+  });
 
   it("drops the other architecture's Darwin prebuilds from single-architecture Mac builds", () => {
     const excludes = (arch: "arm64" | "x64" | "universal", file: string) =>

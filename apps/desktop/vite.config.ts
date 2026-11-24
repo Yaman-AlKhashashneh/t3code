@@ -127,6 +127,28 @@ export default defineConfig({
       },
     },
     {
+      format: "cjs",
+      outDir: "dist-electron",
+      dts: false,
+      sourcemap: true,
+      outExtensions: () => ({ js: ".cjs" }),
+      // Kokoro reads its voices from `../voices` next to this bundle.
+      entry: { "textToSpeech/TextToSpeechHost": "src/textToSpeech/TextToSpeechHost.ts" },
+      clean: false,
+      alias: { sharp: `${import.meta.dirname}/src/textToSpeech/sharpStub.ts` },
+      copy: [
+        {
+          from: `${import.meta.dirname}/node_modules/kokoro-js/voices/af_heart.bin`,
+          to: "dist-electron/voices",
+        },
+      ],
+      deps: {
+        alwaysBundle: (id) => !id.startsWith("node:") && !isMainProcessExternal(id),
+        neverBundle: isMainProcessExternal,
+        onlyBundle: false,
+      },
+    },
+    {
       // boot.cjs requires the other two at runtime, so all three stay separate files.
       format: "cjs",
       outDir: "dist-electron",

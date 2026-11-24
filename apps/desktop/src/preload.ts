@@ -103,6 +103,13 @@ function unwrapEnsureSshEnvironmentResult(result: unknown) {
   return result as Awaited<ReturnType<DesktopBridge["ensureSshEnvironment"]>>;
 }
 
+// contextBridge cannot pass a MessagePort; a window message can. Matches TEXT_TO_SPEECH_PORT_MESSAGE.
+ipcRenderer.on(IpcChannels.TEXT_TO_SPEECH_PORT_CHANNEL, (event) => {
+  const [port] = event.ports;
+  if (port)
+    window.postMessage({ type: "t3code:text-to-speech-port" }, window.location.origin, [port]);
+});
+
 contextBridge.exposeInMainWorld("desktopBridge", {
   getAppBranding: () => {
     const result = ipcRenderer.sendSync(IpcChannels.GET_APP_BRANDING_CHANNEL);
@@ -269,6 +276,9 @@ contextBridge.exposeInMainWorld("desktopBridge", {
       ipcRenderer.invoke(IpcChannels.APPLE_SPEECH_PREPARE_CHANNEL, locale),
     transcribe: (input: { locale: string; pcm: Uint8Array }) =>
       ipcRenderer.invoke(IpcChannels.APPLE_SPEECH_TRANSCRIBE_CHANNEL, input),
+  },
+  textToSpeech: {
+    connect: () => ipcRenderer.invoke(IpcChannels.TEXT_TO_SPEECH_CONNECT_CHANNEL, undefined),
   },
   openSystemSettings: (pane: string) =>
     ipcRenderer.invoke(IpcChannels.OPEN_SYSTEM_SETTINGS_CHANNEL, pane),

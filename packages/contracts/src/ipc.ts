@@ -1105,6 +1105,75 @@ export const DesktopAppleSpeechTranscribeInputSchema = Schema.Struct({
   pcm: Schema.Uint8Array,
 });
 
+export const TEXT_TO_SPEECH_PORT_MESSAGE = "t3code:text-to-speech-port";
+export type TextToSpeechKokoroModel = "large" | "small";
+export type TextToSpeechEngine = "kokoro" | "api";
+
+/** Settings the desktop text-to-speech helper keeps; the API key never leaves the helper. */
+export interface TextToSpeechConfig {
+  readonly engine: TextToSpeechEngine;
+  readonly kokoroModel: TextToSpeechKokoroModel;
+  readonly useGpu: boolean;
+  /** Set after the GPU fails to run Kokoro, so later sessions start on the CPU. */
+  readonly gpuFailed: boolean;
+  readonly speed: number;
+  readonly api: {
+    readonly baseUrl: string;
+    readonly model: string;
+    readonly voice: string;
+    readonly hasApiKey: boolean;
+  };
+}
+
+export interface TextToSpeechConfigPatch {
+  readonly engine?: TextToSpeechEngine;
+  readonly kokoroModel?: TextToSpeechKokoroModel;
+  readonly useGpu?: boolean;
+  readonly speed?: number;
+  readonly api?: {
+    readonly baseUrl?: string;
+    readonly model?: string;
+    readonly voice?: string;
+    /** An empty string removes the saved key. */
+    readonly apiKey?: string;
+  };
+}
+
+export interface TextToSpeechModelStatus {
+  readonly model: TextToSpeechKokoroModel;
+  readonly size: number;
+  readonly state: "missing" | "downloading" | "installed";
+  readonly downloaded?: number;
+  readonly error?: string;
+}
+
+export interface TextToSpeechState {
+  readonly config: TextToSpeechConfig;
+  readonly models: readonly TextToSpeechModelStatus[];
+  /** Where Kokoro last ran; null before it has loaded. */
+  readonly device: "gpu" | "cpu" | null;
+}
+
+/** Renderer to helper, over the MessagePort from `textToSpeech.connect`. */
+export type TextToSpeechRequest =
+  | { readonly type: "configure"; readonly patch: TextToSpeechConfigPatch }
+  | { readonly type: "download"; readonly model: TextToSpeechKokoroModel }
+  | { readonly type: "cancel-download"; readonly model: TextToSpeechKokoroModel }
+  | { readonly type: "remove"; readonly model: TextToSpeechKokoroModel }
+  | { readonly type: "synthesize"; readonly id: number; readonly text: string }
+  | { readonly type: "cancel"; readonly ids: readonly number[] };
+
+export type TextToSpeechResponse =
+  | { readonly type: "state"; readonly state: TextToSpeechState }
+  | {
+      readonly type: "audio";
+      readonly id: number;
+      readonly pcm: Float32Array;
+      readonly sampleRate: number;
+    }
+  | { readonly type: "encoded-audio"; readonly id: number; readonly bytes: Uint8Array }
+  | { readonly type: "error"; readonly id: number; readonly message: string };
+
 export const SystemSettingsPaneSchema = Schema.Literals(["full-disk-access"]);
 export type SystemSettingsPane = typeof SystemSettingsPaneSchema.Type;
 
@@ -1250,6 +1319,10 @@ export interface DesktopBridge {
     supportedLocales: () => Promise<readonly string[]>;
     prepare: (locale: string) => Promise<DesktopAppleSpeechResult>;
     transcribe: (input: { locale: string; pcm: Uint8Array }) => Promise<DesktopAppleSpeechResult>;
+  };
+  /** Asks for a port to the text-to-speech helper; it arrives as a `TEXT_TO_SPEECH_PORT_MESSAGE` window message. */
+  textToSpeech?: {
+    connect: () => Promise<void>;
   };
 }
 

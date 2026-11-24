@@ -173,11 +173,24 @@ plain HTTP, use the desktop app.
 
 ## Read replies aloud
 
-In the desktop app, the speaker button under an assistant reply reads it aloud.
-Press it again to stop; starting another reply stops the current one. Code blocks,
-images, and tool output are skipped.
+In the desktop app, the speaker button under an assistant reply reads it aloud and
+highlights the sentence being read. Code blocks, images, and tool output are skipped.
+While a reply is read, a bar at the top of the chat changes the playback speed or
+stops it. Speed changes take effect at once and keep the pitch. Switching to another
+chat stops reading.
 
-Reading uses Kokoro, an English voice model that runs on your computer. Download it
-once under **Settings → Voice → Text to speech** (about 310 MB). Replies are read on
-this computer even when you're connected to a remote environment, and nothing is
-sent anywhere. Delete the model there to free the space.
+Choose how replies are read under **Settings → Voice → Text to speech**:
+
+- **Kokoro on this computer** reads English replies with a model you download once:
+  **Kokoro Large** (about 310 MB) sounds best, and **Kokoro Small** (about 90 MB) is a
+  smaller download with slightly rougher audio. With **Use the GPU** on, Windows runs
+  Kokoro on the graphics card when its driver can; otherwise, and on macOS and Linux, it
+  runs on the CPU. Replies stay on this computer, even when you're connected to a
+  remote environment.
+- **Text-to-speech server** sends each sentence to a server you run, such as a more
+  powerful machine with a better GPU. Any server with an OpenAI-compatible
+  `/audio/speech` endpoint works, so it can run models like Qwen TTS. Enter its base
+  URL (for example `http://192.168.1.20:8880/v1`) and, if it needs them, an API key,
+  model, and voice. The key is saved on this computer only.
+
+**Play sample** checks the current settings.

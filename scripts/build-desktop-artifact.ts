@@ -1017,6 +1017,21 @@ export const LINUX_FILE_EXCLUSIONS = [
   "!**/node_modules/node-pty/prebuilds/darwin-*/**/*",
 ] as const;
 
+// onnxruntime-node ships every platform's runtime (~70 MB each); keep only the target's.
+export function resolveOnnxRuntimeFileExclusions(
+  platform: typeof BuildPlatform.Type,
+  arch?: typeof BuildArch.Type,
+) {
+  const target = platform === "mac" ? "darwin" : platform === "win" ? "win32" : "linux";
+  const keepArch = (candidate: string) =>
+    arch === undefined || arch === "universal" || candidate === arch;
+  return ["darwin", "linux", "win32"].flatMap((os) =>
+    ["arm64", "x64"]
+      .filter((candidate) => os !== target || !keepArch(candidate))
+      .map((candidate) => `!**/node_modules/onnxruntime-node/bin/napi-v3/${os}/${candidate}/**/*`),
+  );
+}
+
 // Native packages (node-pty, objc-js) ship prebuilds for both Darwin architectures; only universal
 // apps need both. macOS 27 warns that an arm64 app holding x64-only code won't open on macOS 28.
 export function resolveMacFileExclusions(arch?: typeof BuildArch.Type) {
@@ -2827,6 +2842,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
     electronLanguages: [...DESKTOP_ELECTRON_LANGUAGES],
     files: [
       ...DESKTOP_FILE_EXCLUSIONS,
+      ...resolveOnnxRuntimeFileExclusions(platform, arch),
       ...(platform === "mac"
         ? resolveMacFileExclusions(arch)
         : platform === "linux"

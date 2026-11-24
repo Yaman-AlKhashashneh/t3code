@@ -6,6 +6,9 @@ const DESKTOP_RUNTIME_EXTERNAL_PREFIXES = [
   "electron-webauthn",
   "ffi-rs",
   "@yuuang/",
+  // Native ONNX Runtime binaries for the text-to-speech helper.
+  "onnxruntime-node",
+  "onnxruntime-common",
   // Playwright reads its runtime bundle/driver from disk; inlining cannot replace those files.
   "playwright-core",
 ] as const;

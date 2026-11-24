@@ -1,30 +1,34 @@
-import { speakableMarkdownText } from "@t3tools/shared/markdownSpeech";
+import { scopedThreadKey } from "@t3tools/client-runtime/environment";
+import { speakableSentences } from "@t3tools/shared/markdownSpeech";
 import { useNavigate } from "@tanstack/react-router";
 import { useGT } from "gt-react";
 import { SquareIcon, Volume2Icon } from "lucide-react";
+import { use } from "react";
 
-import { useTextToSpeechModelInstalled } from "~/speech/textToSpeechModel";
-import { speakText, stopSpeaking, useTextToSpeechPlayback } from "~/speech/textToSpeechPlayer";
+import { useTextToSpeechReady } from "~/speech/textToSpeechClient";
+import { speakSentences, stopSpeaking, useTextToSpeechPlayback } from "~/speech/textToSpeechPlayer";
 import { Button } from "../ui/button";
 import { Spinner } from "../ui/spinner";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
+import { TimelineRowCtx } from "./timelineRowContext";
 
 export function ReadAloudButton({ messageKey, text }: { messageKey: string; text: string }) {
   const gt = useGT();
   const navigate = useNavigate();
-  const installed = useTextToSpeechModelInstalled();
+  const ctx = use(TimelineRowCtx);
+  const ready = useTextToSpeechReady();
   const playback = useTextToSpeechPlayback(messageKey);
   const active = playback !== "idle";
   const label = active ? gt("Stop reading") : gt("Read aloud");
 
   const onClick = () => {
     if (active) return stopSpeaking();
-    if (!installed) {
-      void navigate({ to: "/settings/voice", hash: "text-to-speech-model" });
+    if (!ready) {
+      void navigate({ to: "/settings/voice", hash: "text-to-speech-engine" });
       return;
     }
-    const speech = speakableMarkdownText(text);
-    if (speech) speakText(messageKey, speech);
+    const threadKey = ctx.threadRef ? scopedThreadKey(ctx.threadRef) : "";
+    speakSentences(messageKey, threadKey, speakableSentences(text));
   };
 
   return (

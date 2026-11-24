@@ -90,6 +90,9 @@
         "src/snapShot/GlobalShiftShortcutWorker.ts!",
         "src/snapShot/RegionSnapShotWorker.ts!",
         "src/snapShot/SnapShotAccessibilityWorker.ts!",
+        "src/textToSpeech/TextToSpeechHost.ts!",
+        // Aliased for sharp in the text-to-speech bundle.
+        "src/textToSpeech/sharpStub.ts!",
         "src/boot.ts!",
         "src/compileCache.ts!",
         "src/serverCompileCache.ts!",
@@ -101,8 +104,14 @@
         "src/preview/Annotation.css!",
       ],
       // The injected runtime resolves Playwright by string; release tooling runs
-      // electron-builder from this workspace, outside its package scripts.
-      "ignoreDependencies": ["playwright-core", "electron-builder"],
+      // electron-builder from this workspace, outside its package scripts. The
+      // text-to-speech bundle loads the ONNX runtime packages that transformers.js imports.
+      "ignoreDependencies": [
+        "playwright-core",
+        "electron-builder",
+        "onnxruntime-node",
+        "onnxruntime-common",
+      ],
     },
     "apps/web": {
       // Worktree setup (scripts/setup-worktree.ts) runs this directly, and evidence
