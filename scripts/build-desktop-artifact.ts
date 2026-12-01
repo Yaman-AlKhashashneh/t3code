@@ -1080,6 +1080,8 @@ export function resolveWindowsServerAsarIgnoreGlobs(arch: typeof BuildArch.Type)
 }
 
 export const WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT = 80;
+// Native Windows builds also ship the prepared server bytecode cache.
+const WINDOWS_SERVER_COMPILE_CACHE_FILE_ALLOWANCE = 40;
 export const WINDOWS_SERVER_RESOURCE_SOURCE_DIR = "apps/desktop/prod-resources/windows-server";
 export const WINDOWS_SERVER_EXTRA_RESOURCES = [
   {
@@ -3412,7 +3414,6 @@ export const validateWindowsPackagedPayload = Effect.fn(
 }) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const fileLimit = input.fileLimit ?? WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT;
   const isFile = (filePath: string) =>
     fs.stat(filePath).pipe(
       Effect.map((stat) => stat.type === "File"),
@@ -3600,6 +3601,14 @@ export const validateWindowsPackagedPayload = Effect.fn(
   }
 
   const fileCount = yield* countPayloadFiles(packagedAppDir);
+  const compileCacheDir = path.join(resourcesDir, "server-compile-cache");
+  const compileCacheFiles = (yield* fs.exists(compileCacheDir))
+    ? yield* countPayloadFiles(compileCacheDir)
+    : 0;
+  const fileLimit =
+    input.fileLimit ??
+    WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT +
+      Math.min(compileCacheFiles, WINDOWS_SERVER_COMPILE_CACHE_FILE_ALLOWANCE);
   if (fileCount > fileLimit) {
     return yield* new WindowsPackagedPayloadValidationError({
       reason: "file-limit-exceeded",
