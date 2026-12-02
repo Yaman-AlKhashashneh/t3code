@@ -21,21 +21,17 @@ const formatSize = (bytes: number) => `${Math.round(bytes / 1024 / 1024)} MB`;
 
 function ModelRow({ status, selected }: { status: TextToSpeechModelStatus; selected: boolean }) {
   const gt = useGT();
-  const name = status.model === "large" ? gt("Kokoro Large") : gt("Kokoro Small");
+  const name = status.model === "large" ? gt`Kokoro Large` : gt`Kokoro Small`;
   const percent =
     status.state === "downloading" ? Math.round(((status.downloaded ?? 0) / status.size) * 100) : 0;
   const description =
     status.state === "downloading"
-      ? gt("{percent}% downloaded", { percent })
+      ? gt`${{ percent }}% downloaded`
       : status.error
-        ? gt("Download failed: {error}", { error: status.error })
+        ? gt`Download failed: ${{ error: status.error }}`
         : status.model === "large"
-          ? gt("Full precision, the best Kokoro voice quality. {size}.", {
-              size: formatSize(status.size),
-            })
-          : gt("Compressed, a smaller download with slightly rougher audio. {size}.", {
-              size: formatSize(status.size),
-            });
+          ? gt`Full precision, the best Kokoro voice quality. ${{ size: formatSize(status.size) }}.`
+          : gt`Compressed, a smaller download with slightly rougher audio. ${{ size: formatSize(status.size) }}.`;
   const select = () =>
     void sendTextToSpeech({ type: "configure", patch: { kokoroModel: status.model } });
 
@@ -49,7 +45,7 @@ function ModelRow({ status, selected }: { status: TextToSpeechModelStatus; selec
             <Button
               size="sm"
               variant="outline"
-              aria-label={gt("Cancel {name} download", { name })}
+              aria-label={gt`Cancel ${{ name }} download`}
               onClick={() =>
                 void sendTextToSpeech({ type: "cancel-download", model: status.model })
               }
@@ -80,7 +76,7 @@ function ModelRow({ status, selected }: { status: TextToSpeechModelStatus; selec
             <Button
               size="icon-sm"
               variant="outline"
-              aria-label={gt("Delete {name}", { name })}
+              aria-label={gt`Delete ${{ name }}`}
               onClick={() => void sendTextToSpeech({ type: "remove", model: status.model })}
             >
               <Trash2Icon />
@@ -144,8 +140,8 @@ export function TextToSpeechSettings() {
   if (!state) return null;
   const { config } = state;
   const engineLabels: Record<TextToSpeechEngine, string> = {
-    kokoro: gt("Kokoro on this computer"),
-    api: gt("Text-to-speech server"),
+    kokoro: gt`Kokoro on this computer`,
+    api: gt`Text-to-speech server`,
   };
   const kokoroReady = state.models.some(
     (model) => model.model === config.kokoroModel && model.state === "installed",
@@ -159,14 +155,14 @@ export function TextToSpeechSettings() {
   }) => void sendTextToSpeech({ type: "configure", patch: { api } });
 
   return (
-    <SettingsSection id="voice-text-to-speech" title={gt("Text to speech")}>
+    <SettingsSection id="voice-text-to-speech" title={gt`Text to speech`}>
       <SettingsRow
         {...setting("text-to-speech-engine")}
-        title={gt("Read replies with")}
+        title={gt`Read replies with`}
         description={
           config.engine === "api"
-            ? gt("Replies are sent to your server, which can run any model on a stronger GPU.")
-            : gt("Replies are read on this computer and never leave it.")
+            ? gt`Replies are sent to your server, which can run any model on a stronger GPU.`
+            : gt`Replies are read on this computer and never leave it.`
         }
         control={
           <Select
@@ -180,7 +176,7 @@ export function TextToSpeechSettings() {
               }
             }}
           >
-            <SelectTrigger size="sm" aria-label={gt("Read replies with")}>
+            <SelectTrigger size="sm" aria-label={gt`Read replies with`}>
               <SelectValue>{engineLabels[config.engine]}</SelectValue>
             </SelectTrigger>
             <SelectPopup align="end" alignItemWithTrigger={false}>
@@ -204,23 +200,21 @@ export function TextToSpeechSettings() {
           ))}
           <SettingsRow
             {...setting("text-to-speech-gpu")}
-            title={gt("Use the GPU")}
+            title={gt`Use the GPU`}
             description={
               !isWindows
-                ? gt(
-                    "GPU acceleration for Kokoro is available on Windows; this computer uses the CPU.",
-                  )
+                ? gt`GPU acceleration for Kokoro is available on Windows; this computer uses the CPU.`
                 : config.useGpu && config.gpuFailed
-                  ? gt("Your GPU could not run Kokoro, so it runs on the CPU.")
+                  ? gt`Your GPU could not run Kokoro, so it runs on the CPU.`
                   : state.device === "gpu"
-                    ? gt("Running on the GPU.")
-                    : gt("Runs on the GPU when its driver supports Kokoro, otherwise on the CPU.")
+                    ? gt`Running on the GPU.`
+                    : gt`Runs on the GPU when its driver supports Kokoro, otherwise on the CPU.`
             }
             control={
               <Switch
                 checked={isWindows && config.useGpu}
                 disabled={!isWindows}
-                aria-label={gt("Use the GPU")}
+                aria-label={gt`Use the GPU`}
                 onCheckedChange={(useGpu) =>
                   void sendTextToSpeech({ type: "configure", patch: { useGpu } })
                 }
@@ -232,20 +226,18 @@ export function TextToSpeechSettings() {
         <>
           <ApiField
             searchProps={setting("text-to-speech-server")}
-            title={gt("Server URL")}
-            description={gt(
-              "An OpenAI-compatible endpoint; T3 Code posts to /audio/speech under it.",
-            )}
+            title={gt`Server URL`}
+            description={gt`An OpenAI-compatible endpoint; T3 Code posts to /audio/speech under it.`}
             value={config.api.baseUrl}
             placeholder="http://192.168.1.20:8880/v1"
             onCommit={(baseUrl) => configureApi({ baseUrl })}
           />
           <ApiField
-            title={gt("API key")}
+            title={gt`API key`}
             description={
               config.api.hasApiKey
-                ? gt("A key is saved on this computer. Enter a new one to replace it.")
-                : gt("Optional. Sent as a bearer token.")
+                ? gt`A key is saved on this computer. Enter a new one to replace it.`
+                : gt`Optional. Sent as a bearer token.`
             }
             value=""
             placeholder={config.api.hasApiKey ? "••••••••" : ""}
@@ -256,7 +248,7 @@ export function TextToSpeechSettings() {
                 <Button
                   size="icon-sm"
                   variant="outline"
-                  aria-label={gt("Remove API key")}
+                  aria-label={gt`Remove API key`}
                   onClick={() => configureApi({ apiKey: "" })}
                 >
                   <Trash2Icon />
@@ -265,15 +257,15 @@ export function TextToSpeechSettings() {
             }
           />
           <ApiField
-            title={gt("Model")}
-            description={gt("The model name your server expects, if it needs one.")}
+            title={gt`Model`}
+            description={gt`The model name your server expects, if it needs one.`}
             value={config.api.model}
             placeholder="kokoro"
             onCommit={(model) => configureApi({ model })}
           />
           <ApiField
-            title={gt("Voice")}
-            description={gt("The voice name your server expects, if it needs one.")}
+            title={gt`Voice`}
+            description={gt`The voice name your server expects, if it needs one.`}
             value={config.api.voice}
             placeholder="af_heart"
             onCommit={(voice) => configureApi({ voice })}
@@ -281,8 +273,8 @@ export function TextToSpeechSettings() {
         </>
       )}
       <SettingsRow
-        title={gt("Try it")}
-        description={gt("Reads a short sample with the current settings.")}
+        title={gt`Try it`}
+        description={gt`Reads a short sample with the current settings.`}
         control={
           <Button
             size="sm"
@@ -290,7 +282,7 @@ export function TextToSpeechSettings() {
             disabled={!canTest}
             onClick={() =>
               speakSentences("text-to-speech-sample", "settings", [
-                gt("This is how T3 Code will read replies to you."),
+                gt`This is how T3 Code will read replies to you.`,
               ])
             }
           >

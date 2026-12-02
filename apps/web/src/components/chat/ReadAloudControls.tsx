@@ -34,7 +34,7 @@ export function ReadAloudControls({ threadKey }: { threadKey: string | null }) {
     <div className="pointer-events-none absolute inset-x-0 top-2 z-20 flex justify-center">
       <div
         role="toolbar"
-        aria-label={gt("Read aloud")}
+        aria-label={gt`Read aloud`}
         className="pointer-events-auto flex items-center gap-1 rounded-full border bg-popover px-1.5 py-1 text-popover-foreground shadow-md"
       >
         {playback.status === "loading" ? (
@@ -47,7 +47,7 @@ export function ReadAloudControls({ threadKey }: { threadKey: string | null }) {
         <Button
           size="icon-xs"
           variant="ghost"
-          aria-label={gt("Slower")}
+          aria-label={gt`Slower`}
           disabled={speed <= MIN_SPEED}
           onClick={() => setSpeakingSpeed(speed - STEP)}
         >
@@ -57,18 +57,13 @@ export function ReadAloudControls({ threadKey }: { threadKey: string | null }) {
         <Button
           size="icon-xs"
           variant="ghost"
-          aria-label={gt("Faster")}
+          aria-label={gt`Faster`}
           disabled={speed >= MAX_SPEED}
           onClick={() => setSpeakingSpeed(speed + STEP)}
         >
           <PlusIcon />
         </Button>
-        <Button
-          size="icon-xs"
-          variant="ghost"
-          aria-label={gt("Stop reading")}
-          onClick={stopSpeaking}
-        >
+        <Button size="icon-xs" variant="ghost" aria-label={gt`Stop reading`} onClick={stopSpeaking}>
           <SquareIcon />
         </Button>
       </div>

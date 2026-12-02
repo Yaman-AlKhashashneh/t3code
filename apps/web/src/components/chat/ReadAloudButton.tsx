@@ -19,7 +19,7 @@ export function ReadAloudButton({ messageKey, text }: { messageKey: string; text
   const ready = useTextToSpeechReady();
   const playback = useTextToSpeechPlayback(messageKey);
   const active = playback !== "idle";
-  const label = active ? gt("Stop reading") : gt("Read aloud");
+  const label = active ? gt`Stop reading` : gt`Read aloud`;
 
   const onClick = () => {
     if (active) return stopSpeaking();
