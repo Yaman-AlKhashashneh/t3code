@@ -181,6 +181,8 @@ function RestoringViewer({
   const [viewer] = useState(() => ({
     getHeight: () => 500,
     getScrollHeight: () => loadedRef.current * FILE_HEIGHT,
+    getRenderedItems: () => [{ id: "first" }],
+    getTopForItem: () => 0,
   }));
   const restore = useCodeViewScrollRestore(
     "big-diff",
@@ -253,8 +255,10 @@ it("restores a deep scroll position in a large cached diff without an update loo
 
   await expect.element(screen.getByText(/Loaded files: (22[2-7])/)).toBeVisible();
   expect(onRestore).toHaveBeenCalledExactlyOnceWith({
-    type: "position",
-    position: savedPosition + 32,
+    type: "item",
+    id: "first",
+    align: "start",
+    offset: -savedPosition,
   });
   expect(errors).toEqual([]);
 });
