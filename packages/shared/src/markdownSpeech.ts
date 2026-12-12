@@ -33,8 +33,12 @@ export function speakableMarkdownText(markdown: string): string {
     if (BLOCKS.has(node.type)) parts.push("\n");
   };
   visit(parser.parse(markdown));
-  return parts
-    .join("")
+  return speakableLines(parts.join(""));
+}
+
+/** One line per non-blank line, each ending in punctuation so it is read as a sentence. */
+function speakableLines(text: string): string {
+  return text
     .split("\n")
     .map((line) => line.replace(/\s+/g, " ").trim())
     .filter((line) => line.length > 0)
@@ -60,11 +64,20 @@ function capLength(sentence: string): string[] {
   return parts;
 }
 
-/** The reply as short sentences, the unit text-to-speech synthesizes and highlights. */
-export function speakableSentences(markdown: string): string[] {
-  return speakableMarkdownText(markdown)
+function toSentences(text: string): string[] {
+  return text
     .split("\n")
     .flatMap((line) => line.split(SENTENCE_END))
     .flatMap(capLength)
     .filter((sentence) => sentence.length > 0);
+}
+
+/** The reply as short sentences, the unit text-to-speech synthesizes and highlights. */
+export function speakableSentences(markdown: string): string[] {
+  return toSentences(speakableMarkdownText(markdown));
+}
+
+/** Plain text, such as a selection, as short sentences; it is read as written, not as Markdown. */
+export function speakablePlainTextSentences(text: string): string[] {
+  return toSentences(speakableLines(text));
 }

@@ -16017,7 +16017,16 @@
   "e05df18a60c4310e": "Politique partagée",
   "1a242d5421628927": "Détermine si le travail en arrière-plan peut s’exécuter après le déclenchement d’un intervalle abonné.",
   "77fdf9a4e5c0285d": "Actualiser l’état des branches distantes en arrière-plan.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "seconde", "other": "secondes" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "seconde",
+        "other": "secondes"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervalle de santé des fournisseurs",
   "bae66b38e31db722": "Actualise la disponibilité, les versions et l’état d’authentification des fournisseurs. Les mises à jour du catalogue de modèles suivent les vérifications de mise à jour des fournisseurs.",
   "4105164e21ea3baf": "Moniteur d’alimentation de l’hôte",
@@ -23526,6 +23535,7 @@
   "a9de1f058a7e1f55": ["Sortie : ", ["tokens"]],
   "fd6f4e1ad5bdaff7": "Impossible de lire la réponse à voix haute",
   "1c59166b5ccc3846": "Impossible de lire l’audio de synthèse vocale.",
+  "11c45ff2bc1fa586": "Lire à voix haute avec le moteur de l’application de bureau",
   "c090565dddee7352": "Plus lent",
   "69f74cc3aa47fb4b": "Plus rapide",
   "7c7fa160d029b08c": "Lecture",
@@ -23536,24 +23546,11 @@
   "c2f2e5db43a8998c": "text to speech tts api serveur distant compatible openai qwen endpoint",
   "475631a3017196de": "Kokoro Large",
   "371a15cb4ece9df0": "Kokoro Small",
-  "8864286d97d57411": [
-    "Échec du téléchargement : ",
-    [
-      "error"
-    ]
-  ],
-  "97ff038093a9802c": [
-    "Pleine précision, la meilleure qualité de voix Kokoro. ",
-    [
-      "size"
-    ],
-    "."
-  ],
+  "8864286d97d57411": ["Échec du téléchargement : ", ["error"]],
+  "97ff038093a9802c": ["Pleine précision, la meilleure qualité de voix Kokoro. ", ["size"], "."],
   "5d55d5d2f47b2f10": [
     "Compressé, un téléchargement plus léger avec un son un peu plus rugueux. ",
-    [
-      "size"
-    ],
+    ["size"],
     "."
   ],
   "e0ffad4714e93d3b": "Kokoro sur cet ordinateur",

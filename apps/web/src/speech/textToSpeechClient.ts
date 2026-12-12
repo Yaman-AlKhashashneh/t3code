@@ -84,3 +84,18 @@ function isReady(current: TextToSpeechState | null) {
 export function useTextToSpeechReady() {
   return useSyncExternalStore(subscribe, () => isReady(state));
 }
+
+/** Connects if needed, then reports whether text can be read now. */
+export async function whenTextToSpeechReady(): Promise<boolean> {
+  if (state) return isReady(state);
+  if (!(await connect())) return false;
+  if (state) return isReady(state);
+  // The helper sends its state as soon as a port connects.
+  return new Promise((resolve) => {
+    const listener = () => {
+      stateListeners.delete(listener);
+      resolve(isReady(state));
+    };
+    stateListeners.add(listener);
+  });
+}

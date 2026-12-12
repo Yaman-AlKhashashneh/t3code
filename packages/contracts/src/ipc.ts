@@ -1364,6 +1364,8 @@ export interface DesktopBridge {
   /** Asks for a port to the text-to-speech helper; it arrives as a `TEXT_TO_SPEECH_PORT_MESSAGE` window message. */
   textToSpeech?: {
     connect: () => Promise<void>;
+    /** Text chosen with "Read Aloud" in the native context menu. */
+    onReadSelection: (listener: (text: string) => void) => () => void;
   };
 }
 

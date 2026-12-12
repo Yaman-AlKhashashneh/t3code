@@ -304,6 +304,16 @@ contextBridge.exposeInMainWorld("desktopBridge", {
   },
   textToSpeech: {
     connect: () => ipcRenderer.invoke(IpcChannels.TEXT_TO_SPEECH_CONNECT_CHANNEL, undefined),
+    onReadSelection: (listener) => {
+      const wrappedListener = (_event: Electron.IpcRendererEvent, text: unknown) => {
+        if (typeof text !== "string") return;
+        listener(text);
+      };
+      ipcRenderer.on(IpcChannels.READ_ALOUD_SELECTION_CHANNEL, wrappedListener);
+      return () => {
+        ipcRenderer.removeListener(IpcChannels.READ_ALOUD_SELECTION_CHANNEL, wrappedListener);
+      };
+    },
   },
   openSystemSettings: (pane: string) =>
     ipcRenderer.invoke(IpcChannels.OPEN_SYSTEM_SETTINGS_CHANNEL, pane),

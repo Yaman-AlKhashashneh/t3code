@@ -17290,7 +17290,12 @@
     [
       "count",
       "plural",
-      { "few": "sekundy", "many": "sekund", "one": "sekunda", "other": "sekundy" }
+      {
+        "few": "sekundy",
+        "many": "sekund",
+        "one": "sekunda",
+        "other": "sekundy"
+      }
     ]
   ],
   "ec045fc4902f8611": "Interwał sprawdzania stanu dostawcy",
@@ -25065,6 +25070,7 @@
   "a9de1f058a7e1f55": ["Wyjście: ", ["tokens"]],
   "fd6f4e1ad5bdaff7": "Could not read the reply aloud",
   "1c59166b5ccc3846": "The text-to-speech audio could not be played.",
+  "11c45ff2bc1fa586": "Odczytaj na głos za pomocą silnika aplikacji komputerowej",
   "c090565dddee7352": "Slower",
   "69f74cc3aa47fb4b": "Szybszy",
   "7c7fa160d029b08c": "Reading",
@@ -25075,24 +25081,11 @@
   "c2f2e5db43a8998c": "text to speech tts api server remote openai compatible qwen endpoint",
   "475631a3017196de": "Kokoro Large",
   "371a15cb4ece9df0": "Kokoro Small",
-  "8864286d97d57411": [
-    "Download failed: ",
-    [
-      "error"
-    ]
-  ],
-  "97ff038093a9802c": [
-    "Full precision, the best Kokoro voice quality. ",
-    [
-      "size"
-    ],
-    "."
-  ],
+  "8864286d97d57411": ["Download failed: ", ["error"]],
+  "97ff038093a9802c": ["Full precision, the best Kokoro voice quality. ", ["size"], "."],
   "5d55d5d2f47b2f10": [
     "Compressed, a smaller download with slightly rougher audio. ",
-    [
-      "size"
-    ],
+    ["size"],
     "."
   ],
   "e0ffad4714e93d3b": "Kokoro on this computer",

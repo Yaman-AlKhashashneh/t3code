@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { speakableMarkdownText, speakableSentences } from "./markdownSpeech.ts";
+import {
+  speakableMarkdownText,
+  speakablePlainTextSentences,
+  speakableSentences,
+} from "./markdownSpeech.ts";
 
 describe("speakableMarkdownText", () => {
   it("drops fenced code but keeps prose and inline code", () => {
@@ -35,5 +39,13 @@ describe("speakableSentences", () => {
     expect(parts.length).toBeGreaterThan(1);
     expect(parts.every((part) => part.length <= 300)).toBe(true);
     expect(parts.join(" ")).toBe(long.trim());
+  });
+});
+
+describe("speakablePlainTextSentences", () => {
+  it("reads selected text as written, including Markdown-like characters", () => {
+    expect(speakablePlainTextSentences("# not a heading\n\n  Use *args here. Then stop  ")).toEqual(
+      ["# not a heading.", "Use *args here.", "Then stop."],
+    );
   });
 });

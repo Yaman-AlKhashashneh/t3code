@@ -42,11 +42,15 @@ The **Model** line downloads the selected model. To pick another, open **Advance
 
 ## Read replies aloud
 
-In the desktop app, the speaker button under an assistant reply reads it aloud and
-highlights the sentence being read. Code blocks, images, and tool output are skipped.
+In the desktop app, **Read aloud with the desktop engine** under an assistant reply
+reads it aloud and highlights the sentence being read. Code blocks, images, and tool output are skipped.
 While a reply is read, a bar at the top of the chat changes the playback speed or
 stops it. Speed changes take effect at once and keep the pitch. Switching to another
 chat stops reading.
+
+To read any other text, such as part of a reply, a diff, or a page in the browser
+panel, select it, right-click, and choose **Read Aloud**. The selection is read as
+written, including code.
 
 Choose how replies are read under **Settings → Voice → Text to speech**:
 

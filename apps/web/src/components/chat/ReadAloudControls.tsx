@@ -11,13 +11,20 @@ import {
   useSpeakingSpeed,
   useTextToSpeechPlaybackState,
 } from "~/speech/textToSpeechPlayer";
+import { cn } from "~/lib/utils";
 import { Button } from "../ui/button";
 import { Spinner } from "../ui/spinner";
 
 const STEP = 0.25;
 
 /** Shown while a reply in this thread is being read; leaving the thread stops it. */
-export function ReadAloudControls({ threadKey }: { threadKey: string | null }) {
+export function ReadAloudControls({
+  threadKey,
+  className = "absolute top-2 z-20",
+}: {
+  threadKey: string | null;
+  className?: string;
+}) {
   const gt = useGT();
   const playback = useTextToSpeechPlaybackState();
   const speed = useSpeakingSpeed();
@@ -31,7 +38,7 @@ export function ReadAloudControls({ threadKey }: { threadKey: string | null }) {
   if (playback.status === "idle" || playback.threadKey !== threadKey) return null;
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-2 z-20 flex justify-center">
+    <div className={cn("pointer-events-none inset-x-0 flex justify-center", className)}>
       <div
         role="toolbar"
         aria-label={gt`Read aloud`}

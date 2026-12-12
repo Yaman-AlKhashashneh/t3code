@@ -32,6 +32,7 @@ import * as ElectronWindow from "../electron/ElectronWindow.ts";
 import {
   MENU_ACTION_CHANNEL,
   QUIT_SHORTCUT_CHANNEL,
+  READ_ALOUD_SELECTION_CHANNEL,
   SNAP_SHOT_EVENT_CHANNEL,
   TRACKPAD_SCROLL_BEGIN_CHANNEL,
   TRACKPAD_SCROLL_END_CHANNEL,
@@ -766,6 +767,22 @@ export const make = Effect.gen(function* () {
             },
           });
           menuTemplate.push({ type: "separator" });
+        }
+
+        const selectionText = params.selectionText.trim();
+        if (selectionText) {
+          menuTemplate.push(
+            {
+              label: m(msg({ context: "Context menu item, speaks the selected text" })`Read Aloud`),
+              click: () => {
+                // Guest pages have no speech bridge; the app renderer reads for every page.
+                if (!window.isDestroyed()) {
+                  window.webContents.send(READ_ALOUD_SELECTION_CHANNEL, selectionText);
+                }
+              },
+            },
+            { type: "separator" },
+          );
         }
 
         menuTemplate.push(
