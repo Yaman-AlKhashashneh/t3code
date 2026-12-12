@@ -1080,8 +1080,8 @@ export function resolveWindowsServerAsarIgnoreGlobs(arch: typeof BuildArch.Type)
 }
 
 export const WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT = 80;
-// Native Windows builds also ship the prepared server bytecode cache.
-const WINDOWS_SERVER_COMPILE_CACHE_FILE_ALLOWANCE = 40;
+// Native Windows builds ship one prepared cache file per compiled server chunk.
+const WINDOWS_SERVER_COMPILE_CACHE_FILE_ALLOWANCE = 80;
 export const WINDOWS_SERVER_RESOURCE_SOURCE_DIR = "apps/desktop/prod-resources/windows-server";
 export const WINDOWS_SERVER_EXTRA_RESOURCES = [
   {
