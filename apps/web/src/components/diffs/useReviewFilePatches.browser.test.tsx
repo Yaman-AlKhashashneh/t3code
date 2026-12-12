@@ -178,9 +178,12 @@ function RestoringViewer({
   });
   const loaded = files.renderableFiles.length - files.remainingFileCount;
   const loadedRef = useRef(0);
+  const scrollTopRef = useRef(0);
   const [viewer] = useState(() => ({
     getHeight: () => 500,
     getScrollHeight: () => loadedRef.current * FILE_HEIGHT,
+    getScrollTop: () => scrollTopRef.current,
+    getContainerElement: () => undefined,
     getRenderedItems: () => [{ id: "first" }],
     getTopForItem: () => 0,
   }));
@@ -192,7 +195,12 @@ function RestoringViewer({
   // Stands in for the code view's ref callback.
   useLayoutEffect(() => {
     restore.attach({ getInstance: () => viewer, scrollTo: onRestore });
-    onViewer({ onScroll: (top) => restore.onScroll(top, viewer) });
+    onViewer({
+      onScroll: (top) => {
+        scrollTopRef.current = top;
+        restore.onScroll(top, viewer);
+      },
+    });
   }, [restore, viewer, onViewer, onRestore]);
   // Stands in for onPostRender, which the code view calls in the commit that renders a batch.
   useLayoutEffect(() => {

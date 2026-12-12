@@ -1,5 +1,5 @@
 /* oxlint-disable t3code/no-global-process-runtime -- A utility process entry with no Effect runtime. */
-// @effect-diagnostics nodeBuiltinImport:off globalTimers:off globalFetch:off globalDate:off - an Electron utility process with no Effect runtime.
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-timers, effecttsgo/global-fetch, effecttsgo/global-date -- This Electron utility process runs outside an Effect runtime.
 import * as NodeCrypto from "node:crypto";
 import * as NodeFS from "node:fs";
 import * as NodeFSP from "node:fs/promises";
