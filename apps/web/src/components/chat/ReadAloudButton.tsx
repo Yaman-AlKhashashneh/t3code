@@ -1,59 +1,64 @@
-import { scopedThreadKey } from "@t3tools/client-runtime/environment";
-import { speakableSentences } from "@t3tools/shared/markdownSpeech";
-import { useNavigate } from "@tanstack/react-router";
+import { useEffect, useSyncExternalStore } from "react";
 import { useGT } from "gt-react";
-import { SquareIcon, Volume2Icon } from "lucide-react";
-import { use } from "react";
-
-import { useTextToSpeechReady } from "~/speech/textToSpeechClient";
-import { speakSentences, stopSpeaking, useTextToSpeechPlayback } from "~/speech/textToSpeechPlayer";
+import { Volume2Icon } from "lucide-react";
+import { useClientSettings } from "../../hooks/useSettings";
+import { readAloudButtonAction } from "@t3tools/client-runtime/read-aloud";
+import { readAloudController, warmReadAloud } from "../../speech/readAloud";
 import { Button } from "../ui/button";
-import { Spinner } from "../ui/spinner";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
-import { TimelineRowCtx } from "./timelineRowContext";
+import { toastManager } from "../ui/toast";
 
-export function ReadAloudButton({ messageKey, text }: { messageKey: string; text: string }) {
+/** Shows `title` and the error when reading message `id` failed. */
+export function toastReadAloudError(id: string, title: string) {
+  const result = readAloudController.getSnapshot();
+  if (result.id === id && result.status === "error")
+    toastManager.add({ type: "error", title, description: result.error });
+}
+
+export function ReadAloudButton({ id, text }: { id: string; text: string }) {
+  const settings = useClientSettings((value) => value.readAloud);
+  const state = useSyncExternalStore(
+    readAloudController.subscribe,
+    readAloudController.getSnapshot,
+  );
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Loading the environment's local model while replies are on screen hides its startup from the first click.
+  useEffect(() => warmReadAloud(settings), [settings]);
   const gt = useGT();
-  const navigate = useNavigate();
-  const ctx = use(TimelineRowCtx);
-  const ready = useTextToSpeechReady();
-  const playback = useTextToSpeechPlayback(messageKey);
-  const active = playback !== "idle";
-  const label = active ? gt`Stop reading` : gt`Read aloud`;
-
-  const onClick = () => {
-    if (active) return stopSpeaking();
-    if (!ready) {
-      void navigate({ to: "/settings/voice", hash: "text-to-speech-engine" });
-      return;
-    }
-    const threadKey = ctx.threadRef ? scopedThreadKey(ctx.threadRef) : "";
-    speakSentences(messageKey, threadKey, speakableSentences(text));
-  };
-
+  if (settings.provider === "off") return null;
+  const action = readAloudButtonAction(state, id);
+  const reading = action !== "read";
+  const label =
+    action === "stop" || action === "cancel"
+      ? gt`Stop reading`
+      : action === "resume"
+        ? gt`Resume reading`
+        : gt`Read aloud`;
   return (
     <Tooltip>
       <TooltipTrigger
         render={
           <Button
-            aria-label={label}
-            onClick={onClick}
             type="button"
             size="xs"
-            variant="ghost-muted"
-          />
+            // The player above the composer shows what is being read; this only marks which reply.
+            variant={reading ? "ghost" : "ghost-muted"}
+            aria-label={label}
+            aria-pressed={reading}
+            onClick={async () => {
+              await readAloudController.toggle(id, text, settings);
+              toastReadAloudError(id, gt`Could not read aloud`);
+            }}
+          >
+            <Volume2Icon className="size-3" />
+          </Button>
         }
-      >
-        {playback === "loading" ? (
-          <Spinner className="size-3" />
-        ) : active ? (
-          <SquareIcon className="size-3" />
-        ) : (
-          <Volume2Icon className="size-3" />
-        )}
-      </TooltipTrigger>
-      <TooltipPopup side="top">
-        <p>{label}</p>
+      />
+      <TooltipPopup>
+        {action === "cancel"
+          ? gt`Cancel speech generation`
+          : state.id === id && state.error
+            ? state.error
+            : label}
       </TooltipPopup>
     </Tooltip>
   );

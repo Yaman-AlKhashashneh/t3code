@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 
 import { toastManager } from "../components/ui/toast";
 import { m } from "../i18n/messages";
-import { clearReadAloudHighlight, highlightReadAloudSentence } from "./readAloudHighlight";
+import { clearReadAloudHighlight, highlightReadAloudSentence } from "./desktopReadAloudHighlight";
 import {
   onTextToSpeechAudio,
   readTextToSpeechState,
