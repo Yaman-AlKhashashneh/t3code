@@ -1,8 +1,7 @@
-import { msg } from "gt-react";
+import { getMessages, msg, type Msg } from "gt-react";
 import { useSyncExternalStore } from "react";
 
 import { toastManager } from "../components/ui/toast";
-import { m } from "../i18n/messages";
 import { clearReadAloudHighlight, highlightReadAloudSentence } from "./desktopReadAloudHighlight";
 import {
   onTextToSpeechAudio,
@@ -106,7 +105,7 @@ function request(current: Session, index: number) {
   void sendTextToSpeech({ type: "synthesize", id, text: current.sentences[index]! });
 }
 
-function finish(error?: string) {
+function finish(error?: string | Msg) {
   const ended = session;
   session = null;
   if (ended) {
@@ -122,10 +121,12 @@ function finish(error?: string) {
   clearReadAloudHighlight();
   setPlayback({ status: "idle" });
   if (error) {
-    toastManager.add({
-      type: "error",
-      title: m(msg("Could not read the reply aloud")),
-      description: error,
+    void getMessages().then((m) => {
+      toastManager.add({
+        type: "error",
+        title: m(msg("Could not read the reply aloud")),
+        description: typeof error === "string" ? error : m(error),
+      });
     });
   }
 }
@@ -152,7 +153,7 @@ function playCurrent(current: Session) {
     playCurrent(current);
   };
   element.onended = next;
-  element.onerror = () => finish(m(msg("The text-to-speech audio could not be played.")));
+  element.onerror = () => finish(msg("The text-to-speech audio could not be played."));
   current.element = element;
   void element.play().catch(() => undefined);
   highlightReadAloudSentence(current.key, current.sentences[current.index]!);
