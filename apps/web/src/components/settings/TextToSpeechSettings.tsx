@@ -2,7 +2,7 @@ import type {
   TextToSpeechEngine,
   TextToSpeechKokoroModel,
   TextToSpeechModelStatus,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/ipc";
 import { T, useGT } from "gt-react";
 import type { ReactNode } from "react";
 import { CheckIcon, DownloadIcon, Trash2Icon, XIcon } from "lucide-react";

@@ -3,7 +3,7 @@ import {
   type TextToSpeechRequest,
   type TextToSpeechResponse,
   type TextToSpeechState,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/ipc";
 import { useSyncExternalStore } from "react";
 
 type AudioListener = (message: Exclude<TextToSpeechResponse, { type: "state" }>) => void;

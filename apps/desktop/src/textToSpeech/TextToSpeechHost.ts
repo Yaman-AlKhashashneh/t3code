@@ -18,7 +18,7 @@ import type {
   TextToSpeechRequest,
   TextToSpeechResponse,
   TextToSpeechState,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/ipc";
 import type { MessagePortMain } from "electron";
 import { KokoroTTS } from "kokoro-js";
 
