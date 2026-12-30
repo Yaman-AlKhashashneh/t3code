@@ -3,7 +3,18 @@ const HIGHLIGHT = "t3-read-aloud";
 // A reply can render across several timeline rows; each content block carries its message id.
 const READ_ALOUD_MESSAGE_ATTRIBUTE = "data-read-aloud-message";
 
-let searchFrom: { key: string; offset: number } | null = null;
+// Where each highlighted sentence ended, so a repeated sentence is found at the right place
+// whether reading moves forward or back.
+let found: { key: string; ends: Map<number, number> } | null = null;
+
+function searchStart(key: string, index: number) {
+  if (found?.key !== key) return 0;
+  for (let before = index - 1; before >= 0; before--) {
+    const end = found.ends.get(before);
+    if (end !== undefined) return end;
+  }
+  return 0;
+}
 
 function collapse(text: string) {
   return text.replace(/\s+/g, " ").trim();
@@ -42,10 +53,10 @@ function readText(key: string) {
 }
 
 /** Marks the sentence being read; quietly does nothing when the reply is scrolled away. */
-export function highlightReadAloudSentence(key: string, sentence: string) {
+export function highlightReadAloudSentence(key: string, sentence: string, index: number) {
   if (typeof CSS === "undefined" || !("highlights" in CSS)) return;
   const { text, chars } = readText(key);
-  const from = searchFrom?.key === key ? searchFrom.offset : 0;
+  const from = searchStart(key, index);
   const target = collapse(sentence);
   // Sentences gain a period when a heading or list item has none.
   const candidates = [target, target.replace(/[.!?:;…]$/, "")];
@@ -60,17 +71,21 @@ export function highlightReadAloudSentence(key: string, sentence: string) {
       break;
     }
   }
-  if (start < 0 || chars.length === 0) return clearReadAloudHighlight();
+  if (start < 0 || chars.length === 0) {
+    CSS.highlights.delete(HIGHLIGHT);
+    return;
+  }
   const first = chars[start]!;
   const last = chars[Math.min(start + length, chars.length) - 1]!;
   const range = document.createRange();
   range.setStart(first.node, first.offset);
   range.setEnd(last.node, last.offset + 1);
   CSS.highlights.set(HIGHLIGHT, new Highlight(range));
-  searchFrom = { key, offset: start + length };
+  if (found?.key !== key) found = { key, ends: new Map() };
+  found.ends.set(index, start + length);
 }
 
 export function clearReadAloudHighlight() {
-  searchFrom = null;
+  found = null;
   if (typeof CSS !== "undefined" && "highlights" in CSS) CSS.highlights.delete(HIGHLIGHT);
 }

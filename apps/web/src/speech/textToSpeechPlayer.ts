@@ -12,7 +12,13 @@ import {
 
 export type TextToSpeechPlayback =
   | { readonly status: "idle" }
-  | { readonly status: "loading" | "playing"; readonly key: string; readonly threadKey: string };
+  | {
+      readonly status: "loading" | "playing" | "paused";
+      readonly key: string;
+      readonly threadKey: string;
+      readonly hasPrevious: boolean;
+      readonly hasNext: boolean;
+    };
 
 // Synthesize a little ahead of playback, never the whole reply at once.
 const LOOKAHEAD = 2;
@@ -24,6 +30,7 @@ interface Session {
   readonly threadKey: string;
   readonly sentences: readonly string[];
   index: number;
+  paused: boolean;
   readonly requests: Map<number, number>;
   readonly clips: Map<number, string>;
   element: HTMLAudioElement | null;
@@ -111,11 +118,7 @@ function finish(error?: string | Msg) {
   if (ended) {
     const pending = [...ended.requests.values()];
     if (pending.length > 0) void sendTextToSpeech({ type: "cancel", ids: pending });
-    if (ended.element) {
-      ended.element.onended = null;
-      ended.element.onerror = null;
-      ended.element.pause();
-    }
+    releaseElement(ended);
     for (const url of ended.clips.values()) URL.revokeObjectURL(url);
   }
   clearReadAloudHighlight();
@@ -131,34 +134,63 @@ function finish(error?: string | Msg) {
   }
 }
 
+function releaseElement(current: Session) {
+  if (!current.element) return;
+  current.element.onended = null;
+  current.element.onerror = null;
+  current.element.pause();
+  current.element = null;
+}
+
+function publish(current: Session) {
+  setPlayback({
+    status: current.paused ? "paused" : current.element ? "playing" : "loading",
+    key: current.key,
+    threadKey: current.threadKey,
+    hasPrevious: current.index > 0,
+    hasNext: current.index < current.sentences.length - 1,
+  });
+}
+
 function playCurrent(current: Session) {
-  if (session !== current || current.element) return;
+  if (session !== current) return;
   const url = current.clips.get(current.index);
-  if (!url) {
-    setPlayback({ status: "loading", key: current.key, threadKey: current.threadKey });
-    return;
+  if (!current.paused && url) {
+    if (!current.element) {
+      // An audio element changes speed without changing pitch.
+      const element = new Audio(url);
+      element.preservesPitch = true;
+      element.playbackRate = currentSpeed();
+      element.onended = () => {
+        if (session !== current) return;
+        if (current.index + 1 >= current.sentences.length) return finish();
+        moveTo(current, current.index + 1);
+      };
+      element.onerror = () => finish(msg("The text-to-speech audio could not be played."));
+      current.element = element;
+    }
+    void current.element.play().catch(() => undefined);
   }
-  // An audio element changes speed without changing pitch.
-  const element = new Audio(url);
-  element.preservesPitch = true;
-  element.playbackRate = currentSpeed();
-  const next = () => {
-    if (session !== current) return;
-    current.element = null;
-    URL.revokeObjectURL(url);
-    current.clips.delete(current.index);
-    current.requests.delete(current.index);
-    current.index += 1;
-    if (current.index >= current.sentences.length) return finish();
-    playCurrent(current);
-  };
-  element.onended = next;
-  element.onerror = () => finish(msg("The text-to-speech audio could not be played."));
-  current.element = element;
-  void element.play().catch(() => undefined);
-  highlightReadAloudSentence(current.key, current.sentences[current.index]!);
-  setPlayback({ status: "playing", key: current.key, threadKey: current.threadKey });
-  for (let ahead = 1; ahead <= LOOKAHEAD; ahead++) request(current, current.index + ahead);
+  publish(current);
+}
+
+/** Makes `index` the current sentence, keeping only the audio of its neighbours. */
+function moveTo(current: Session, index: number) {
+  releaseElement(current);
+  current.index = index;
+  const cancelled: number[] = [];
+  for (const [other, id] of current.requests) {
+    if (Math.abs(other - index) <= LOOKAHEAD) continue;
+    const url = current.clips.get(other);
+    if (url) URL.revokeObjectURL(url);
+    else cancelled.push(id);
+    current.clips.delete(other);
+    current.requests.delete(other);
+  }
+  if (cancelled.length > 0) void sendTextToSpeech({ type: "cancel", ids: cancelled });
+  for (let ahead = 0; ahead <= LOOKAHEAD; ahead++) request(current, index + ahead);
+  highlightReadAloudSentence(current.key, current.sentences[index]!, index);
+  playCurrent(current);
 }
 
 onTextToSpeechAudio((message) => {
@@ -184,13 +216,28 @@ export function speakSentences(key: string, threadKey: string, sentences: readon
     threadKey,
     sentences,
     index: 0,
+    paused: false,
     requests: new Map(),
     clips: new Map(),
     element: null,
   };
   session = current;
-  setPlayback({ status: "loading", key, threadKey });
-  for (let index = 0; index <= LOOKAHEAD; index++) request(current, index);
+  moveTo(current, 0);
+}
+
+/** Pauses the reading, or resumes it from the exact point it was paused. */
+export function togglePauseSpeaking() {
+  if (!session) return;
+  session.paused = !session.paused;
+  if (session.paused) session.element?.pause();
+  playCurrent(session);
+}
+
+/** Moves to the next (1) or previous (-1) sentence; a paused reading stays paused there. */
+export function skipSpeaking(step: 1 | -1) {
+  if (!session) return;
+  const index = session.index + step;
+  if (index >= 0 && index < session.sentences.length) moveTo(session, index);
 }
 
 export function stopSpeaking() {

@@ -61,9 +61,10 @@ The **Model** line downloads the selected model. To pick another, open **Advance
 
 In the desktop app, **Read aloud with the desktop engine** under an assistant reply
 reads it aloud and highlights the sentence being read. Code blocks, images, and tool output are skipped.
-While a reply is read, a bar at the top of the chat changes the playback speed or
-stops it. Speed changes take effect at once and keep the pitch. Switching to another
-chat stops reading.
+While a reply is read, a bar at the top of the chat pauses and resumes it, moves to the
+previous or next part, changes the playback speed, or ends it. Resuming continues from
+the exact point you paused. Speed changes take effect at once and keep the pitch.
+Switching to another chat ends reading, so it starts from the beginning next time.
 
 To read any other text, such as part of a reply, a diff, or a page in the browser
 panel, select it, right-click, and choose **Read Aloud**. The selection is read as

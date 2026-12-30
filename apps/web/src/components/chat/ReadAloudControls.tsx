@@ -1,13 +1,23 @@
-import { T, useGT } from "gt-react";
-import { MinusIcon, PlusIcon, SquareIcon } from "lucide-react";
+import { useGT } from "gt-react";
+import {
+  MinusIcon,
+  PauseIcon,
+  PlayIcon,
+  PlusIcon,
+  SkipBackIcon,
+  SkipForwardIcon,
+  XIcon,
+} from "lucide-react";
 import { useEffect } from "react";
 
 import {
   MAX_SPEED,
   MIN_SPEED,
   setSpeakingSpeed,
+  skipSpeaking,
   stopSpeaking,
   stopSpeakingInThread,
+  togglePauseSpeaking,
   useSpeakingSpeed,
   useTextToSpeechPlaybackState,
 } from "~/speech/textToSpeechPlayer";
@@ -44,13 +54,38 @@ export function ReadAloudControls({
         aria-label={gt`Read aloud`}
         className="pointer-events-auto flex items-center gap-1 rounded-full border bg-popover px-1.5 py-1 text-popover-foreground shadow-md"
       >
-        {playback.status === "loading" ? (
-          <Spinner className="mx-1 size-3.5" />
-        ) : (
-          <span className="px-1.5 text-xs text-muted-foreground">
-            <T>Reading</T>
-          </span>
-        )}
+        <Button
+          size="icon-xs"
+          variant="ghost"
+          aria-label={gt`Previous part`}
+          disabled={!playback.hasPrevious}
+          onClick={() => skipSpeaking(-1)}
+        >
+          <SkipBackIcon />
+        </Button>
+        <Button
+          size="icon-xs"
+          variant="ghost"
+          aria-label={playback.status === "paused" ? gt`Resume reading` : gt`Pause reading`}
+          onClick={togglePauseSpeaking}
+        >
+          {playback.status === "paused" ? (
+            <PlayIcon />
+          ) : playback.status === "loading" ? (
+            <Spinner />
+          ) : (
+            <PauseIcon />
+          )}
+        </Button>
+        <Button
+          size="icon-xs"
+          variant="ghost"
+          aria-label={gt`Next part`}
+          disabled={!playback.hasNext}
+          onClick={() => skipSpeaking(1)}
+        >
+          <SkipForwardIcon />
+        </Button>
         <Button
           size="icon-xs"
           variant="ghost"
@@ -71,7 +106,7 @@ export function ReadAloudControls({
           <PlusIcon />
         </Button>
         <Button size="icon-xs" variant="ghost" aria-label={gt`Stop reading`} onClick={stopSpeaking}>
-          <SquareIcon />
+          <XIcon />
         </Button>
       </div>
     </div>
